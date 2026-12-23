@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP와 CLI의 차이</title>
+<style>
+body{margin:0;background:#0f1220;color:#eef0fa;font:16px/1.6 "Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 14px 48px}
+h1{font-size:24px;margin:0}
+p{color:#9aa2bd;margin:4px 0 18px}
+#stage{width:100%;aspect-ratio:16/9;border-radius:14px;background:#fff;display:block;cursor:pointer}
+nav{display:flex;justify-content:center;align-items:center;gap:16px;margin:14px 0}
+button{font:inherit;color:inherit;background:#191d30;border:1px solid #2b3149;border-radius:10px;padding:8px 18px;cursor:pointer}
+button:hover,button:focus-visible{border-color:#8b85ff}
+button:disabled{opacity:.35;cursor:default}
+#strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#strip button{padding:0;overflow:hidden;border-width:2px;line-height:0}
+#strip button[aria-current=true]{border-color:#8b85ff}
+#strip img{width:100%}
+</style>
+</head>
+<body>
+<main>
+  <h1>MCP와 CLI의 차이</h1>
+  <p>AI를 구글 서비스에 연결하는 두 가지 방법 · 화살표 키나 화면을 눌러 넘기세요</p>
+  <img id="stage" src="slide1.png" alt="">
+  <nav><button id="prev">← 이전</button><span id="count" aria-live="polite"></span><button id="next">다음 →</button></nav>
+  <div id="strip"></div>
+</main>
+<script>
+const alts = [
+  '표지: MCP와 CLI의 차이',
+  'MCP는 AI 전용 연결 단자, CLI는 명령어 프로그램',
+  '비교표: 설정은 MCP가 간단하고, 기능은 CLI가 넓다',
+  '평소에는 MCP, 대량 작업과 자동화는 CLI'
+];
+const $ = s => document.querySelector(s);
+let n = 0, startX = null;
+function go(i) {
+  n = Math.max(0, Math.min(i, alts.length - 1));
+  $('#stage').src = `slide${n + 1}.png`; $('#stage').alt = alts[n];
+  $('#count').textContent = `${n + 1} / ${alts.length}`;
+  $('#prev').disabled = n === 0; $('#next').disabled = n === alts.length - 1;
+  [...$('#strip').children].forEach((b, k) => b.setAttribute('aria-current', k === n));
+}
+alts.forEach((a, i) => {
+  const b = document.createElement('button'), img = document.createElement('img');
+  img.src = `slide${i + 1}.png`; img.alt = a; b.append(img); b.onclick = () => go(i); $('#strip').append(b);
+});
+$('#prev').onclick = () => go(n - 1);
+$('#next').onclick = () => go(n + 1);
+$('#stage').onclick = () => go(n === alts.length - 1 ? 0 : n + 1);
+$('#stage').ontouchstart = e => startX = e.touches[0].clientX;
+$('#stage').ontouchend = e => { const d = e.changedTouches[0].clientX - startX; if (Math.abs(d) > 40) { e.preventDefault(); go(n + (d < 0 ? 1 : -1)); } };
+document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(n + 1); if (e.key === 'ArrowLeft') go(n - 1); });
+go(0);
+</script>
+</body>
+</html>
